@@ -555,8 +555,8 @@ function _InnerIndexResultCard({ data, guardrails, fileName, documentMetadata })
 }
 
 export default function IndexResultCard(props) {
-  const g = props?.guardrails || props?.data?.guardrails;
-  if (props?.data?.rejected || props?.data?.rejection_details || g?.status === 'BLOCKED') {
+  const g = props?.guardrails || props?.data?.guardrails || props?.data?.guardrail_details?.guardrails;
+  if (props?.data?.rejected || props?.data?.rejection_details || props?.data?.guardrail_status === 'BLOCKED' || props?.data?.guardrail_details?.blocked || g?.status === 'BLOCKED') {
     return <GuardrailAlertCard data={props?.data} guardrails={g} />;
   }
   return <_InnerIndexResultCard {...props} />;

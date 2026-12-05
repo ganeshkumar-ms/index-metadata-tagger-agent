@@ -383,6 +383,7 @@ def extract_metadata(
             "status": "error",
             "message": guardrail_result.get("message", "The submitted content violates Enterprise BFSI Guardrails and cannot be processed."),
             "guardrail_status": "BLOCKED",
+            "guardrails": guardrail_result.get("guardrails", {"status": "BLOCKED"}),
             "guardrail_details": guardrail_result
         }
 
