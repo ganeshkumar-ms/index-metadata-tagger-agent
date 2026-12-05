@@ -450,7 +450,7 @@ def extract_metadata(
             messages=messages,
             system=[{'text': INDEX_SYSTEM_PROMPT}],
             inferenceConfig={
-                'temperature': 0.1,
+                'temperature': 0.0,
                 'topP': 0.9,
                 'maxTokens': 4000
             }
@@ -464,7 +464,7 @@ def extract_metadata(
                 messages=messages,
                 system=[{'text': INDEX_SYSTEM_PROMPT}],
                 inferenceConfig={
-                    'temperature': 0.1,
+                    'temperature': 0.0,
                     'topP': 0.9,
                     'maxTokens': 4000
                 }
