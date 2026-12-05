@@ -9,7 +9,7 @@ import uuid
 import boto3
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-from services import guardrail_service
+from . import guardrail_service
 
 try:
     from dotenv import load_dotenv
