@@ -535,8 +535,9 @@ export default function App() {
         const target = sPrev.find(s => s.id === activeId) || newSession
         let updatedTitle = target.title
         if (!target.titleLocked) {
-          if (response.data?.basic?.title) {
-            updatedTitle = shorten(response.data.basic.title, 48)
+          const aiTitle = _extractAiSemanticTitle(response.data) || _extractAiSemanticTitle({ title: response.data?.basic?.title })
+          if (aiTitle) {
+            updatedTitle = aiTitle
           } else if (file) {
             updatedTitle = formatSmartTitle('', file.name)
           } else if (content && !isGenericGreeting(content)) {
