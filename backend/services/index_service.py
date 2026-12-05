@@ -55,6 +55,7 @@ If the user asks a follow-up question, "tell extra about...", "be more specific"
 OUTPUT SCHEMA (STRICT JSON ONLY):
 {
   "type": "index_result",
+  "document_title": "<Concise 2-4 word title describing the tagged document, e.g. Quarterly Financial Report — never copy the filename or a greeting>",
   "basic": {
     "title": "Clean, descriptive, canonical asset title",
     "alternative_title": "Secondary or subtitle identifier",
