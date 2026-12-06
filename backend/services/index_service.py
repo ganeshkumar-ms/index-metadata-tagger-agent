@@ -586,11 +586,13 @@ def extract_metadata(
             "type": "chat",
             "message": msg,
             "trace_id": trace_code,
-            "guardrails": {
+            "guardrails": guardrail_result.get("guardrails") or {
                 "status": "REDACTED" if guardrail_result.get("has_redactions") else "PASSED",
                 "pci_dss_sanitized": True,
-                "redacted_count": guardrail_result.get("guardrails", {}).get("redacted_count", 0),
-                "redacted_types": guardrail_result.get("guardrails", {}).get("redacted_types", []),
+                "redacted_count": 0,
+                "redacted_types": [],
+                "risk_flags": [],
+                "human_review_required": False,
             },
         }
     if isinstance(parsed_json, dict):
@@ -605,10 +607,14 @@ def extract_metadata(
         "data": parsed_json,
         "trace_id": trace_code,
         "guardrails": {
-            "status": "REDACTED" if guardrail_result.get("has_redactions") else "PASSED",
-            "pci_dss_sanitized": True,
-            "redacted_count": guardrail_result.get("guardrails", {}).get("redacted_count", 0),
-            "redacted_types": guardrail_result.get("guardrails", {}).get("redacted_types", []),
+            **(guardrail_result.get("guardrails") or {
+                "status": "REDACTED" if guardrail_result.get("has_redactions") else "PASSED",
+                "pci_dss_sanitized": True,
+                "redacted_count": 0,
+                "redacted_types": [],
+                "risk_flags": [],
+                "human_review_required": False,
+            }),
             "injection_safe": True,
             "enterprise_verified": True
         },

@@ -407,14 +407,17 @@ function _InnerIndexResultCard({ data, guardrails, fileName, documentMetadata })
       <div className="idxTopMetaRow">
         <span
           className={`idxGuardrailPill ${guardrails?.status === 'BLOCKED' ? 'blocked' : 'passed'}`}
+          style={guardrails?.risk_flags?.length > 0 && guardrails?.status !== 'BLOCKED' ? { color: '#fbbf24', borderColor: 'rgba(251, 191, 36, 0.5)', background: 'rgba(251, 191, 36, 0.1)' } : undefined}
         >
           <ShieldIcon />
           <span>
             {guardrails?.status === 'BLOCKED'
-              ? `Guardrails: Blocked (${guardrails.triggered_rule || 'Policy Violation'})`
+              ? `Blocked: ${guardrails.triggered_rule || 'Policy Violation'}`
+              : guardrails?.risk_flags?.length > 0
+              ? `Review Needed: ${guardrails.risk_flags.map(f => f.flag_code).join(', ')}`
               : guardrails?.status === 'REDACTED'
-              ? `Guardrails: ${guardrails.redacted_count || 1} Secret(s) Sanitized`
-              : 'Guardrails: Passed · Verified Safe'}
+              ? `${guardrails.redacted_count || 1} Secret(s) Sanitized`
+              : 'Verification: Passed'}
           </span>
         </span>
 
