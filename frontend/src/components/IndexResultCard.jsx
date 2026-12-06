@@ -104,6 +104,16 @@ function buildStandardMetadataProperties(data, documentMetadata, fileName) {
     { category: 'File & Technical', property: 'SHA-256 Checksum', value: shortSha },
     { category: 'File & Technical', property: 'Indexed Date (UTC)', value: todayDate },
 
+    // 1b. DUBLIN CORE METADATA (ISO 15836)
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:title (Canonical Title)', value: basic.title || 'Indexed Enterprise Asset' },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:identifier (Asset URN)', value: `urn:enterprise:index:${(data?.trace_id || 'asset').toLowerCase()}` },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:type (Artifact Class)', value: basic.document_type || (isImage ? 'Visual Media Asset' : 'Enterprise Document') },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:subject (Core Topic)', value: (data?.content_classification?.core_topic) || basic.title || 'Enterprise Content Profile' },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:creator (Authority)', value: basic.author_creator || basic.owner_department || 'Enterprise Operations' },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:publisher (Custodian)', value: basic.owner_department || business.business_function || 'Information Governance' },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:language (ISO 639-1)', value: basic.language || 'English (en-US)' },
+    { category: 'Dublin Core (ISO 15836)', property: 'dc:date.issued (ISO 8601)', value: todayDate },
+
     // 2. CONTENT & DESCRIPTIVE PROPERTIES (8 Properties)
     { category: 'Content & Descriptive', property: 'Title', value: basic.title || 'Indexed Enterprise Asset' },
     { category: 'Content & Descriptive', property: 'Artifact / Document Type', value: basic.document_type || (isImage ? 'Visual Media Asset' : 'Enterprise Document') },
@@ -220,6 +230,7 @@ function buildStandardMetadataProperties(data, documentMetadata, fileName) {
 
 const CATEGORIES = [
   'All Metadata',
+  'Dublin Core (ISO 15836)',
   'File & Technical',
   'Content & Descriptive',
   'Media & Structure',
