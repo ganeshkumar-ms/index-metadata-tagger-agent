@@ -83,7 +83,7 @@ function buildStandardMetadataProperties(data, documentMetadata, fileName) {
     '.txt': 'text/plain'
   }
   const mimeType = meta.mime_type || mimeMap[ext] || (isImage ? 'image/png' : 'application/octet-stream')
-  const sizeBytes = meta.size_bytes || 0
+  const sizeBytes = meta.size_bytes || tech.size_bytes || 0
   const sizeDisplay = sizeBytes
     ? `${(sizeBytes / 1024).toFixed(2)} KB (${sizeBytes.toLocaleString()} bytes)`
     : (tech.estimated_word_count ? `${tech.estimated_word_count} (Digital Stream)` : 'Verified Payload')
@@ -138,7 +138,7 @@ function buildStandardMetadataProperties(data, documentMetadata, fileName) {
       property: isImage ? 'Color Space & Bit Depth' : 'Word & Character Count',
       value: isImage
         ? `${meta.color_space || 'sRGB (24-bit TrueColor)'} · ${meta.bit_depth || '8-bit per channel'}`
-        : `${tech.estimated_word_count || `${meta.word_count || 450} words`}${meta.char_count ? ` · ${meta.char_count.toLocaleString()} characters` : ''}`
+        : `${tech.word_count ? `${tech.word_count} words` : (tech.estimated_word_count || `${meta.word_count || 0} words`)}${(meta.char_count || tech.char_count) ? ` · ${(meta.char_count || tech.char_count).toLocaleString()} characters` : ''}`
     },
     {
       category: 'Media & Structure',

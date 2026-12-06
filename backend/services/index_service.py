@@ -322,7 +322,7 @@ def _build_enterprise_metadata_registry(
     now_iso = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     is_image = (kind == "image")
-    word_cnt = meta.get("word_count", 450)
+    word_cnt = meta.get("word_count") or len((raw_content or "").split())
     est_words = tech.get("estimated_word_count") or f"{word_cnt} words"
     pages_cnt = meta.get("pages") or meta.get("slides") or 1
     chars_cnt = meta.get("char_count", len(raw_content or ""))
@@ -608,6 +608,15 @@ def extract_metadata(
                     basic_obj['title'] = core_topic[:72]
                 elif doc_type and doc_type.lower() != fn_stem:
                     basic_obj['title'] = doc_type[:72]
+        actual_words = (doc_meta or {}).get("word_count") or len((sanitized_content or "").split())
+        actual_bytes = (doc_meta or {}).get("size_bytes") or len((sanitized_content or "").encode("utf-8"))
+        actual_chars = (doc_meta or {}).get("char_count") or len(sanitized_content or "")
+        tech_obj = parsed_json.setdefault("technical_metrics", {})
+        if isinstance(tech_obj, dict):
+            tech_obj["word_count"] = actual_words
+            tech_obj["size_bytes"] = actual_bytes
+            tech_obj["char_count"] = actual_chars
+            tech_obj["estimated_word_count"] = f"{actual_words} words"
         parsed_json['metadata_registry'] = _build_enterprise_metadata_registry(
             parsed_json, doc_meta, file_name, sanitized_content, trace_code
         )
@@ -720,6 +729,9 @@ def _generate_offline_fallback(content: str, file_name: str) -> str:
             "access_control_policy": "Role-Based Enterprise Access"
         },
         "technical_metrics": {
+            "word_count": len((content or "").split()),
+            "size_bytes": len((content or "").encode("utf-8")),
+            "char_count": len(content or ""),
             "estimated_word_count": f"{len((content or '').split())} words",
             "reading_time": "1-2 mins" if is_img else "3-4 mins",
             "readability_level": "Professional Enterprise",
