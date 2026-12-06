@@ -601,7 +601,7 @@ def extract_metadata(
         if isinstance(basic_obj, dict):
             cur_title = str(basic_obj.get('title') or '').strip()
             fn_stem = re.sub(r'^\d+[_\-\s]+', '', Path(file_name or '').stem).replace('_', ' ').replace('-', ' ').strip().lower()
-            if not cur_title or (fn_stem and cur_title.lower() == fn_stem) or re.search(r'\b(?:easy|medium|hard)\s+pii\b', cur_title, re.I):
+            if not cur_title or (fn_stem and cur_title.lower() == fn_stem):
                 core_topic = str((parsed_json.get('content_classification') or {}).get('core_topic') or '').strip()
                 doc_type = str(basic_obj.get('document_type') or '').strip()
                 if core_topic and core_topic.lower() != fn_stem:
