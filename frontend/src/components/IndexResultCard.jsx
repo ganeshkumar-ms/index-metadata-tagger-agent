@@ -99,7 +99,8 @@ function buildStandardMetadataProperties(data, documentMetadata, fileName) {
     { category: 'File & Technical', property: 'Standardized File Name', value: searchOpt.recommended_filename || `Standardized_${rawName.replace(/\s+/g, '_')}` },
     { category: 'File & Technical', property: 'File Format & Extension', value: `${extUpper} (${isImage ? 'Raster Image Format' : 'Digital Document Format'})` },
     { category: 'File & Technical', property: 'MIME Type', value: mimeType },
-    { category: 'File & Technical', property: 'File Size', value: sizeDisplay },
+    { category: 'File & Technical', property: 'File Size (size_bytes)', value: sizeDisplay },
+    { category: 'File & Technical', property: 'Word Count (word_count)', value: `${tech.word_count ?? meta.word_count ?? 0} words` },
     { category: 'File & Technical', property: 'Character / Media Encoding', value: isImage ? (meta.compression || `${extUpper} Lossless / Standard Stream`) : (tech.encoding_standard || 'UTF-8 Digital Stream') },
     { category: 'File & Technical', property: 'SHA-256 Checksum', value: shortSha },
     { category: 'File & Technical', property: 'Indexed Date (UTC)', value: todayDate },
@@ -395,9 +396,13 @@ function _InnerIndexResultCard({ data, guardrails, fileName, documentMetadata })
   }
 
   function handleExportJson() {
+    const docM = documentMetadata || data?.document_metadata || {}
+    const techM = data?.technical_metrics || {}
     const jsonObj = {
       asset_title: basic.title || 'Indexed Enterprise Asset',
       trace_id: traceId,
+      word_count: techM.word_count ?? docM.word_count ?? 0,
+      size_bytes: docM.size_bytes ?? techM.size_bytes ?? 0,
       total_metadata_properties: allProperties.length,
       metadata_properties: allProperties
     }

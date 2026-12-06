@@ -608,9 +608,12 @@ def extract_metadata(
                     basic_obj['title'] = core_topic[:72]
                 elif doc_type and doc_type.lower() != fn_stem:
                     basic_obj['title'] = doc_type[:72]
-        actual_words = (doc_meta or {}).get("word_count") or len((sanitized_content or "").split())
-        actual_bytes = (doc_meta or {}).get("size_bytes") or len((sanitized_content or "").encode("utf-8"))
-        actual_chars = (doc_meta or {}).get("char_count") or len(sanitized_content or "")
+        raw_doc_only = sanitized_content or ""
+        if "==================== DOCUMENT CONTENT ====================" in raw_doc_only:
+            raw_doc_only = raw_doc_only.split("==================== DOCUMENT CONTENT ====================", 1)[-1].split("==========================================================", 1)[0].strip()
+        actual_words = (doc_meta or {}).get("word_count") or len(raw_doc_only.split())
+        actual_bytes = (doc_meta or {}).get("size_bytes") or len(raw_doc_only.encode("utf-8"))
+        actual_chars = (doc_meta or {}).get("char_count") or len(raw_doc_only)
         tech_obj = parsed_json.setdefault("technical_metrics", {})
         if isinstance(tech_obj, dict):
             tech_obj["word_count"] = actual_words
