@@ -453,6 +453,24 @@ def extract_metadata(
         }
 
     sanitized_content = guardrail_result.get("sanitized_text", content)
+    if not file_name:
+        from .enterprise_security import classify_user_intent
+        has_hist_doc = any(len(str(m.get('content', ''))) > 120 for m in (history or []))
+        intent_res = classify_user_intent(
+            sanitized_content,
+            agent_id='index',
+            has_document=has_hist_doc,
+            is_followup_on_active_doc=has_hist_doc,
+        )
+        if intent_res['intent'] == 'clarify':
+            return {
+                "type": "chat",
+                "status": "success",
+                "message": intent_res['clarification_message'],
+                "guardrails": guardrail_result.get("guardrails", {"status": "PASSED"}),
+            }
+        if intent_res.get('corrections'):
+            sanitized_content = f"{sanitized_content}\n(Interpreted request: {intent_res['normalized_text']})"
 
     messages = []
     for turn in (history or [])[-6:]:
