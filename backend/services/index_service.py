@@ -453,6 +453,7 @@ def extract_metadata(
         }
 
     sanitized_content = guardrail_result.get("sanitized_text", content)
+    is_qa_chat = False
     if not file_name:
         from .enterprise_security import classify_user_intent, build_anti_repeat_note
         has_hist_doc = any(len(str(m.get('content', ''))) > 120 for m in (history or []))
@@ -470,6 +471,7 @@ def extract_metadata(
                 "message": intent_res['clarification_message'],
                 "guardrails": guardrail_result.get("guardrails", {"status": "PASSED"}),
             }
+        is_qa_chat = (intent_res['intent'] == 'qa')
         if intent_res.get('corrections'):
             sanitized_content = f"{sanitized_content}\n(Interpreted request: {intent_res['normalized_text']})"
         anti_repeat = build_anti_repeat_note(history)
@@ -514,6 +516,14 @@ def extract_metadata(
         f"\n--- ASSET CONTENT & VISION ANALYSIS ---\n{sanitized_content}\n--- END CONTENT ---\n\n"
         f"Return ONLY valid JSON matching the required schema."
     )
+
+    if is_qa_chat:
+        user_prompt = (
+            f"USER MESSAGE: {sanitized_content}\n\n"
+            "Answer the user's conversational message or question directly as INDEX (Enterprise Metadata Tagger). "
+            "If they ask to tag a document and none is attached yet, remind them to upload a file (PDF, DOCX, TXT, MD, HTML). "
+            "Return ONLY valid JSON: {\"type\": \"chat\", \"message\": \"...\"}"
+        )
 
     if messages and messages[-1]['role'] == 'user':
         prev_txt = messages[-1]['content'][0]['text']
@@ -567,6 +577,20 @@ def extract_metadata(
     parsed_json = _sanitize_ai_output(parsed_json)
 
     trace_code = f"IXT-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
+    if is_qa_chat or (isinstance(parsed_json, dict) and parsed_json.get('type') == 'chat'):
+        msg = (parsed_json.get('message') if isinstance(parsed_json, dict) else None) or "I'm INDEX, your enterprise metadata and SEO tagger. Please attach a document when you're ready to extract metadata."
+        return {
+            "status": "success",
+            "type": "chat",
+            "message": msg,
+            "trace_id": trace_code,
+            "guardrails": {
+                "status": "REDACTED" if guardrail_result.get("has_redactions") else "PASSED",
+                "pci_dss_sanitized": True,
+                "redacted_count": guardrail_result.get("guardrails", {}).get("redacted_count", 0),
+                "redacted_types": guardrail_result.get("guardrails", {}).get("redacted_types", []),
+            },
+        }
     if isinstance(parsed_json, dict):
         parsed_json['trace_id'] = trace_code
         parsed_json['metadata_registry'] = _build_enterprise_metadata_registry(
