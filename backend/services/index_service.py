@@ -454,13 +454,14 @@ def extract_metadata(
 
     sanitized_content = guardrail_result.get("sanitized_text", content)
     if not file_name:
-        from .enterprise_security import classify_user_intent
+        from .enterprise_security import classify_user_intent, build_anti_repeat_note
         has_hist_doc = any(len(str(m.get('content', ''))) > 120 for m in (history or []))
         intent_res = classify_user_intent(
             sanitized_content,
             agent_id='index',
             has_document=has_hist_doc,
             is_followup_on_active_doc=has_hist_doc,
+            conversation_history=history,
         )
         if intent_res['intent'] == 'clarify':
             return {
@@ -471,6 +472,9 @@ def extract_metadata(
             }
         if intent_res.get('corrections'):
             sanitized_content = f"{sanitized_content}\n(Interpreted request: {intent_res['normalized_text']})"
+        anti_repeat = build_anti_repeat_note(history)
+        if anti_repeat:
+            sanitized_content = f"{sanitized_content}{anti_repeat}"
 
     messages = []
     for turn in (history or [])[-6:]:
