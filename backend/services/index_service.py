@@ -441,7 +441,7 @@ def extract_metadata(
                 "message": quick_reply
             }
 
-    guardrail_result = guardrail_service.inspect_and_sanitize(content)
+    guardrail_result = guardrail_service.inspect_and_sanitize(content, is_document=bool(file_name))
     if guardrail_result.get('blocked'):
         return {
             "type": "chat",
