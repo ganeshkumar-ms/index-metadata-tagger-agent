@@ -679,7 +679,8 @@ export default function App() {
         role: 'ai',
         status: 'error',
         data: {
-          summary: `INDEX could not process this request: ${err.response?.data?.detail || err.message || 'Unknown error'}. Please verify connection and retry.`
+          type: 'chat',
+          message: `INDEX could not process this request: ${err.response?.data?.detail || err.message || 'Unknown error'}`
         },
         isNew: true
       }
