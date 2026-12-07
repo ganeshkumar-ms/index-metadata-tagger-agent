@@ -680,7 +680,7 @@ export default function App() {
         status: 'error',
         data: {
           type: 'chat',
-          message: `INDEX could not process this request: ${err.response?.data?.detail || err.message || 'Unknown error'}`
+          message: `INDEX encountered an error: ${err.response?.data?.detail || err.message || 'Unknown error'}`
         },
         isNew: true
       }
