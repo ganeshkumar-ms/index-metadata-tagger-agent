@@ -576,6 +576,8 @@ def extract_metadata(
             response_text = _generate_offline_fallback(sanitized_content, file_name)
 
     parsed_json = _clean_and_parse_json(response_text)
+    if not parsed_json:
+        parsed_json = json.loads(_generate_offline_fallback(sanitized_content, file_name))
     parsed_json = _sanitize_ai_output(parsed_json)
 
     trace_code = f"IXT-{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
@@ -654,51 +656,7 @@ def _clean_and_parse_json(raw: str) -> Dict[str, Any]:
         except Exception:
             pass
 
-    return {
-        "basic": {
-            "title": "Indexed Enterprise Asset Profile",
-            "document_type": "Enterprise Asset",
-            "language": "English (en-US)",
-            "target_audience": "Enterprise Stakeholders",
-            "owner_department": "Information Governance",
-            "version": "1.0"
-        },
-        "business": {
-            "domain": "Enterprise Operations",
-            "subdomain": "Information & Asset Management",
-            "product_service": "Enterprise Knowledge Platform",
-            "process_area": "Metadata Cataloging",
-            "business_function": "Operations"
-        },
-        "content": {
-            "core_topic": "Enterprise Asset Metadata Profile",
-            "subtopics": ["Descriptive Metadata", "Technical Forensics", "Governance Standards"],
-            "keywords": ["metadata", "dublin-core", "enterprise", "governance", "asset-registry"],
-            "tags": ["#metadata", "#iso15836", "#enterprise", "#governance"],
-            "concepts": ["Information Architecture", "Digital Asset Management"]
-        },
-        "entities": {
-            "organizations": [],
-            "systems_applications": [],
-            "products": [],
-            "roles": [],
-            "regulations_standards": ["ISO 15836", "ISO 27001"]
-        },
-        "key_information": {
-            "dates": [],
-            "deadlines": [],
-            "monetary_amounts": [],
-            "compliance_rules": [],
-            "requirements": []
-        },
-        "dynamic_metadata": {},
-        "search_optimization": {
-            "recommended_filename": "Standardized_Enterprise_Asset.pdf",
-            "intent_queries": ["search indexed enterprise asset", "locate metadata record"],
-            "fuzzy_phrasings": ["search doc", "find asset"]
-        },
-        "summary": text[:250] if text else "Comprehensive enterprise metadata profile generated."
-    }
+    return {}
 
 
 def _generate_offline_fallback(content: str, file_name: str) -> str:
