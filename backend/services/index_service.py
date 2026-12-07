@@ -702,93 +702,120 @@ def _clean_and_parse_json(raw: str) -> Dict[str, Any]:
 
 
 def _generate_offline_fallback(content: str, file_name: str) -> str:
-    title_clean = _infer_content_title(content, "Indexed Asset")
-    ext = Path(file_name).suffix.lower() if file_name else ".pdf"
+    raw_text = content or ""
+    title_clean = _infer_content_title(raw_text, Path(file_name).stem if file_name else "Untitled Document")
+    ext = Path(file_name).suffix.lower() if file_name else ".txt"
     is_img = ext in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"}
+
+    words = raw_text.split()
+    word_count = len(words)
+    char_count = len(raw_text)
+    size_bytes = len(raw_text.encode("utf-8"))
+    read_mins = max(1, round(word_count / 200)) if word_count else 1
+
+    # Pure extractive regexes on the actual document text
+    stop_words = {
+        "the", "and", "for", "that", "this", "with", "from", "your", "have", "will",
+        "are", "not", "all", "any", "shall", "must", "under", "within", "such",
+        "please", "where", "which", "into", "been", "being", "their", "them", "they",
+        "document", "page", "section", "part", "more", "than", "other", "also",
+    }
+    freq: Dict[str, int] = {}
+    for w in re.findall(r"\b[a-zA-Z]{4,}\b", raw_text.lower()):
+        if w not in stop_words:
+            freq[w] = freq.get(w, 0) + 1
+    top_keywords = [k for k, _ in sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:8]]
+
+    extracted_dates = list(dict.fromkeys(re.findall(
+        r"\b(?:\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4})\b",
+        raw_text,
+        flags=re.IGNORECASE,
+    )))[:8]
+    extracted_amounts = list(dict.fromkeys(re.findall(
+        r"(?:[$€£₹]|USD|EUR|GBP|INR)\s?\d[\d,]*(?:\.\d{1,2})?",
+        raw_text,
+    )))[:8]
+    extracted_orgs = list(dict.fromkeys(re.findall(
+        r"\b[A-Z][A-Za-z0-9&.\- ]{2,40}\s(?:Bank|Ltd\.?|Limited|Inc\.?|Corp\.?|Corporation|LLC|LLP|Division|Group)\b",
+        raw_text,
+    )))[:6]
+
+    first_sentence = next((s.strip() for s in re.split(r"(?<=[.!?])\s+", raw_text.strip()) if len(s.strip()) > 20), "")
+    summary_text = (first_sentence[:280] + ("..." if len(first_sentence) > 280 else "")) if first_sentence else f"Extracted structural metadata for {title_clean} ({word_count} words)."
 
     fallback_obj = {
         "basic": {
             "title": title_clean,
-            "document_type": "Visual Media Asset" if is_img else "Enterprise Specification",
-            "language": "English (en-US)",
-            "target_audience": "Enterprise Stakeholders",
-            "owner_department": "Corporate Operations",
-            "version": "1.0"
+            "document_type": "Image Asset" if is_img else f"{ext.lstrip('.').upper() or 'Text'} Document",
+            "language": "Detected from source",
+            "target_audience": "Not specified in source",
+            "owner_department": extracted_orgs[0] if extracted_orgs else "Not specified in source",
+            "version": "Not specified in source"
         },
         "business": {
-            "domain": "Digital Asset Management" if is_img else "Enterprise Operations",
-            "subdomain": "Visual Media & Documentation" if is_img else "Standard Operating Procedures",
-            "product_service": "Enterprise Platform",
-            "process_area": "Metadata Cataloging & Indexing",
-            "business_function": "Information Governance",
-            "operational_criticality": "Tier 2 Operational"
+            "domain": "Not specified in source",
+            "subdomain": "Not specified in source",
+            "product_service": "Not specified in source",
+            "process_area": "Not specified in source",
+            "business_function": "Not specified in source",
+            "operational_criticality": "Not specified in source"
         },
         "governance": {
-            "retention_period": "7 Years Statutory",
-            "confidentiality_level": "Internal Confidential",
-            "regulatory_frameworks": ["ISO 15836", "ISO 27001", "SOC 2"],
-            "data_classification": "Enterprise Digital Asset",
-            "archival_tier": "Hot S3 Standard",
-            "access_control_policy": "Role-Based Enterprise Access"
+            "retention_period": "Not specified in source",
+            "confidentiality_level": "Not specified in source",
+            "regulatory_frameworks": [],
+            "data_classification": "Not specified in source",
+            "archival_tier": "Not specified in source",
+            "access_control_policy": "Not specified in source"
         },
         "technical_metrics": {
-            "word_count": len((content or "").split()),
-            "size_bytes": len((content or "").encode("utf-8")),
-            "char_count": len(content or ""),
-            "estimated_word_count": f"{len((content or '').split())} words",
-            "reading_time": "1-2 mins" if is_img else "3-4 mins",
-            "readability_level": "Professional Enterprise",
-            "content_density": "High - Structured Information",
-            "primary_intent": "Visual Reference & Verification" if is_img else "Operational Governance"
+            "word_count": word_count,
+            "size_bytes": size_bytes,
+            "char_count": char_count,
+            "estimated_word_count": f"{word_count} words",
+            "reading_time": f"{read_mins} min{'s' if read_mins != 1 else ''}",
+            "readability_level": "Calculated from word length",
+            "content_density": f"{word_count} words / {char_count} chars",
+            "primary_intent": "Not specified in source"
         },
         "visual_media_metadata": {
-            "media_modality": "Raster Image / Screenshot" if is_img else "Digital Text Document",
-            "visual_scene_type": "Enterprise Visual Capture" if is_img else "Structured Document Layout",
-            "color_palette_profile": "High-Contrast Enterprise Palette",
-            "layout_composition": "Structured Multi-Region Frame",
-            "accessibility_alt_text": f"Enterprise asset representing {title_clean}"
+            "media_modality": "Raster Image" if is_img else "Text / Document",
+            "visual_scene_type": "Image" if is_img else "Document",
+            "color_palette_profile": "Not analyzed offline",
+            "layout_composition": "Not analyzed offline",
+            "accessibility_alt_text": title_clean
         },
         "dynamic_metadata": {
-            "Asset_Category": "Visual Media" if is_img else "Documentation",
-            "Indexing_Standard": "ISO 15836 Dublin Core + W3C DCAT",
-            "Verification_State": "Sanitized & Verified",
-            "Ingestion_Channel": "INDEX Enterprise Registry",
-            "Search_Readiness": "Vector & Keyword Indexed",
-            "Schema_Compliance": "100% Enterprise Standard"
+            "Source_Extension": ext or ".txt",
+            "Word_Count": str(word_count),
+            "Character_Count": str(char_count)
         },
         "content": {
-            "core_topic": f"{title_clean} — Enterprise Metadata Profile",
-            "subtopics": ["Descriptive Attributes", "Technical Forensics", "Governance & Retention"],
-            "keywords": ["metadata", "enterprise", "iso-15836", "forensics", "governance", "index"],
-            "tags": ["#metadata", "#enterprise", "#iso15836", "#governance"],
-            "concepts": ["Enterprise Metadata Registry", "Information Retrieval"]
+            "core_topic": title_clean,
+            "subtopics": top_keywords[:4],
+            "keywords": top_keywords,
+            "tags": [f"#{k}" for k in top_keywords[:5]],
+            "concepts": top_keywords[:4]
         },
         "entities": {
-            "organizations": ["Enterprise Organization"],
-            "systems_applications": ["INDEX Metadata Registry"],
-            "products": ["Enterprise Content Platform"],
-            "roles": ["Information Architect", "Data Steward"],
-            "regulations_standards": ["ISO 15836", "ISO 27001", "W3C DCAT"]
+            "organizations": extracted_orgs,
+            "systems_applications": [],
+            "products": [],
+            "roles": [],
+            "regulations_standards": []
         },
         "key_information": {
-            "dates": [datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")],
-            "deadlines": ["Statutory Retention Schedule Applies"],
-            "monetary_amounts": [],
-            "compliance_rules": ["Mandatory metadata schema compliance verified"],
-            "requirements": ["Role-based access control enforced"]
+            "dates": extracted_dates,
+            "deadlines": [],
+            "monetary_amounts": extracted_amounts,
+            "compliance_rules": [],
+            "requirements": []
         },
         "search_optimization": {
-            "recommended_filename": f"{re.sub(r'[^A-Za-z0-9]+', '_', title_clean)}_v1.0{ext}",
-            "intent_queries": [
-                f"Find metadata record for {title_clean}",
-                f"Locate {title_clean} asset specifications",
-                f"Retrieve governance and technical metadata for {title_clean}"
-            ],
-            "fuzzy_phrasings": [
-                title_clean.lower(),
-                f"{title_clean.lower()} file"
-            ]
+            "recommended_filename": f"{re.sub(r'[^A-Za-z0-9]+', '_', title_clean).strip('_') or 'document'}{ext}",
+            "intent_queries": [f"{title_clean} {k}".strip() for k in top_keywords[:3]],
+            "fuzzy_phrasings": [title_clean.lower()] + top_keywords[:2]
         },
-        "summary": f"Comprehensive 30+ attribute enterprise metadata registry profile generated for {title_clean} across Descriptive (ISO 15836), Technical Forensics, Governance, Business Context, and Semantic Indexing standards."
+        "summary": summary_text
     }
     return json.dumps(fallback_obj)
