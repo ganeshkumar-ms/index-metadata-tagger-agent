@@ -237,7 +237,7 @@ header {
 }
 
 .prompt input::placeholder {
-  color: #627b97;
+  color: rgba(56, 189, 248, 0.48);
 }
 
 .send {
@@ -1033,7 +1033,7 @@ header {
 }
 
 .composer input::placeholder {
-  color: #627b97;
+  color: rgba(56, 189, 248, 0.48);
 }
 
 .chatSend {
@@ -4393,4 +4393,14 @@ html, body {
 .userInlineSaveBtn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* Standardized translucent blue placeholders across all inputs */
+input::placeholder,
+textarea::placeholder,
+.prompt input::placeholder,
+.composer input::placeholder,
+#input::placeholder {
+  color: rgba(56, 189, 248, 0.48) !important;
+  opacity: 1 !important;
 }
