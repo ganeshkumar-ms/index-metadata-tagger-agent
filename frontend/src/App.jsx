@@ -1,3 +1,4 @@
+import { ACCEPT_ATTR, guardSingleFile, guardFileList } from './utils/filePolicy.js'
 import { useState, useEffect, useRef } from 'react'
 import IndexSidebar from './components/IndexSidebar.jsx'
 import IndexResultCard from './components/IndexResultCard.jsx'
@@ -727,11 +728,11 @@ export default function App() {
                 <div className="prompt">
                   <input
                     ref={homeFileInputRef}
-                    type="file"
+                    type="file" accept={ACCEPT_ATTR}
                     className="fileInput"
                     onChange={e => {
                       if (e.target.files && e.target.files[0]) {
-                        setAttachedFile(e.target.files[0])
+                        const _ok = guardSingleFile(e.target.files[0]); if (_ok) setAttachedFile(_ok); e.target.value = ""
                       }
                     }}
                   />
@@ -1126,11 +1127,11 @@ export default function App() {
                   }}>
                     <input
                       ref={chatFileInputRef}
-                      type="file"
+                      type="file" accept={ACCEPT_ATTR}
                       className="fileInput"
                       onChange={e => {
                         const f = e.target.files?.[0]
-                        if (f) setAttachedFile(f)
+                        const _ok = guardSingleFile(f); if (_ok) setAttachedFile(_ok)
                         e.target.value = ''
                       }}
                     />
