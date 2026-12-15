@@ -20,7 +20,7 @@ except ImportError:
 
 AWS_REGION = os.getenv("AWS_DEFAULT_REGION") or os.getenv("AWS_REGION") or "us-east-1"
 MODEL_ID = "us.amazon.nova-pro-v1:0"
-FALLBACK_MODEL_ID = "amazon.nova-pro-v1:0"
+FALLBACK_MODEL_ID = "us.amazon.nova-lite-v1:0"
 
 
 def _infer_content_title(raw_text: str, default_label: str = "Content Analysis") -> str:
